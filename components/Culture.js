@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { CULTURE } from '@/lib/data'; import { arrows, book, calm, rest } from '@/lib/bus'; import Dialog from './Dialog';
+import { CULTURE } from '@/lib/data'; import { arrows, book, calm, rest } from '@/lib/bus'; import Dialog from './Dialog'; import Stack from './Stack';
 export default function Culture() {
   const [act, setAct] = useState(0), [more, setMore] = useState(false), ph = useRef(null), c = CULTURE[act];
   // Photo Trail: short-lived prints of the same night follow the pointer. Only on the Bachata photo.
@@ -14,7 +14,7 @@ export default function Culture() {
     };
     el.addEventListener('pointermove', mv); return () => { el.removeEventListener('pointermove', mv); pool.forEach((d) => d.remove()); };
   }, [act]);
-  return (<section id="culture" className="cul"><div className="cul-photo" ref={ph}>{CULTURE.map((k, i) => <img key={k.img} src={`/img/${k.img}.webp`} alt={i === act ? k.name : ''} className={i === act ? 'on' : ''} loading="lazy" width="1300" height="867" draggable="false" />)}</div>
+  return (<section id="culture" className="cul"><div className="cul-photo" ref={ph}><Stack list={CULTURE.map((k) => k.img)} alts={CULTURE.map((k) => k.name)} act={act} w="1300" h="867" /></div>
     <div className="cul-text"><h2 data-split="chars">Join in while you are here</h2><div className="lontar" role="tablist" aria-label="Things to join" aria-orientation="vertical"><i className="cord" /><i className="cord two" />{CULTURE.map((k, i) => <div className="leafwrap" key={k.name} role="presentation"><button role="tab" aria-selected={i === act} tabIndex={i === act ? 0 : -1} className="leaf" onClick={() => setAct(i)} onKeyDown={arrows(i, 7, setAct)} {...rest(() => setAct(i))}>{k.name}</button></div>)}</div>
       <div className="swap">{CULTURE.map((k, i) => <p key={k.name} role="tabpanel" aria-hidden={i !== act} className={i === act ? 'on' : ''}>{k.text}</p>)}</div>
       <div className="btns"><button className="btn" onClick={() => book(c.name.split(',')[0])}>Ask to join</button><button className="btn line" onClick={() => setMore(true)}>About the batik class</button></div></div>

@@ -23,8 +23,8 @@ const VAR = [ // ink order, then entry side and turn for each sheet
 export default function Hero() {
   const box = useRef(null);
   useEffect(() => {
-    const el = box.current, cv = document.createElement('canvas'), small = innerWidth < 800, slow = calm(); let dead = false, cur = 0, busy = false, seen = true, timer, raf;
-    const load = async (i) => { const im = new Image(); im.src = `/img/hero${i + 1}${small ? '-s' : ''}.webp`; await im.decode(); return im; };
+    const el = box.current, cv = document.createElement('canvas'), small = innerWidth < 800, first = el.querySelector('img'), slow = calm(); let dead = false, cur = 0, busy = false, seen = true, timer, raf;
+    const load = async (i) => { const im = new Image(); im.src = i ? `/img/hero${i + 1}${small ? '-s' : ''}.webp` : first.currentSrc || first.src; await im.decode(); return im; };
     const gl = !slow && cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl) { // without WebGL, or with reduced motion (tap only), a short fade
       const next = async () => { const i = (cur + 1) % 4; cur = i; const im = await load(i); if (dead) return; im.alt = ''; im.style.objectPosition = FOC[i].map((v) => v * 100 + '%').join(' '); im.className = 'fade'; el.append(im); requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add('in'))); setTimeout(() => [...el.querySelectorAll('.fade')].slice(0, -1).forEach((x) => x.remove()), 800); };
@@ -50,9 +50,9 @@ export default function Hero() {
       const tl = gsap.timeline({ onComplete: () => { a = b; cur = i; busy = false; b = null; queue(); get((i + 1) % 4); } }); [0, 1, 2, 3].forEach((k) => tl.to(st.t, { [k]: 1, duration: 1.15, ease: 'power3.out' }, k * 0.36));
     }
     const z = gsap.to(st, { z: 1.03, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1 }), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? z.resume() : z.pause(); }); io.observe(el); const off = on('hero-sep', (x) => (st.sep = x));
-    (async () => { a = await get(0); if (dead) return; size(); ro.observe(el); el.append(cv); draw(); cv.classList.add('in'); get(1); timer = setTimeout(next, 3600); })(); el.addEventListener('click', next);
+    (async () => { a = await get(0); if (dead) return; size(); ro.observe(el); el.append(cv); draw(); cv.classList.add('in'); timer = setTimeout(() => { get(1); timer = setTimeout(next, 2000); }, 1600); })(); el.addEventListener('click', next);
     return () => { dead = true; clearTimeout(timer); cancelAnimationFrame(raf); z.kill(); io.disconnect(); ro.disconnect(); off(); el.removeEventListener('click', next); cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, []);
-  return (<section id="top" className="hero"><div className="hero-media" ref={box}><img src="/img/hero1.webp" srcSet="/img/hero1-s.webp 1000w, /img/hero1.webp 2000w" sizes="100vw" alt="Guests watching the sunset from the rooftop, under a string of woven lanterns" width="2000" height="1333" fetchPriority="high" style={{ objectPosition: '50% 62%' }} /></div>
+  return (<section id="top" className="hero"><div className="hero-media" ref={box}><img src="/img/hero1.webp" srcSet="/img/hero1-s.webp 1000w, /img/hero1.webp 1920w" sizes="(max-width:800px) 330px, 100vw" alt="Guests watching the sunset from the rooftop, under a string of woven lanterns" width="2000" height="1333" fetchPriority="high" style={{ objectPosition: '50% 62%' }} /></div>
     <div className="hero-copy"><h1>Where sunset, community and Bali meet</h1><p>A 66-room pop-art hotel in Ubud, 800 metres from the Monkey Forest.</p><div className="btns"><a className="btn lime" href="#book">Book your stay</a><a className="btn ghost" href="#rooms">See the rooms</a></div></div></section>);
 }

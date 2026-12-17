@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { SPA } from '@/lib/data'; import { arrows, book, rest } from '@/lib/bus';
+import { SPA } from '@/lib/data'; import { arrows, book, rest } from '@/lib/bus'; import Stack from './Stack';
 export default function Spa() {
   const [act, setAct] = useState(0), tray = useRef(null), a = useRef(0); a.current = act;
   useEffect(() => {
@@ -12,6 +12,6 @@ export default function Spa() {
   }, []);
   useEffect(() => { if (!tray.current.classList.contains('drag')) tray.current.style.transform = `translateX(${act * 100}%)`; }, [act]);
   return (<section id="spa" className="spa"><div className="spa-text"><h2 data-split="words">Slide into something slower</h2><div className="swap">{SPA.map((s, i) => <div key={s.name} role="tabpanel" aria-hidden={i !== act} className={i === act ? 'on' : ''}><h3>{s.name}</h3><p>{s.text}</p><ul className="treat">{s.list.map(([n, t]) => <li key={n}><span>{n}</span><b>{t} min</b></li>)}</ul></div>)}</div><button className="btn" onClick={() => book(`the spa, ${SPA[act].name.toLowerCase()}`)}>Ask for a treatment</button></div>
-    <div className="spa-vis"><div className="trio">{[0, 1, 2].map((k) => <div className={`tp t${k}`} key={k}>{SPA.map((s, i) => <img key={i} src={`/img/${s.imgs[k]}.webp`} alt="" className={i === act ? 'on' : ''} loading="lazy" width="900" height="600" />)}</div>)}</div>
-      <div className="rail" role="tablist" aria-label="Treatments"><div className="tray" ref={tray} aria-hidden="true"><img src="/img/pop/side-max-warmth.webp" alt="" draggable="false" /></div>{SPA.map((s, i) => <button key={s.name} role="tab" aria-selected={i === act} tabIndex={i === act ? 0 : -1} onClick={() => setAct(i)} onKeyDown={arrows(i, 4, setAct)} {...rest(() => setAct(i))}>{s.name}</button>)}</div></div></section>);
+    <div className="spa-vis"><div className="trio">{[0, 1, 2].map((k) => <div className={`tp t${k}`} key={k}><Stack list={SPA.map((s) => s.imgs[k])} act={act} w="900" h="600" /></div>)}</div>
+      <div className="rail" role="tablist" aria-label="Treatments"><div className="tray" ref={tray} aria-hidden="true"><img src="/img/pop/side-max-warmth.webp" alt="" loading="lazy" draggable="false" /></div>{SPA.map((s, i) => <button key={s.name} role="tab" aria-selected={i === act} tabIndex={i === act ? 0 : -1} onClick={() => setAct(i)} onKeyDown={arrows(i, 4, setAct)} {...rest(() => setAct(i))}>{s.name}</button>)}</div></div></section>);
 }
